@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>gatoqlero 😼</title>
+    <style>
+        body {
+            margin: 0;
+            background-color:FF009D #;
+            min-height: 150vh;
+            overflow: hidden; 
+            cursor: pointer; 
+        }
+        
+        .gatito-saltarin {
+            position: absolute; 
+            width: 150px; /* <-- ¡NUEVO TAMAÑO: 100px de ancho! */
+            height: auto;
+            pointer-events: none; 
+            user-select: none; 
+            animation: brinco 0.5s ease-out; 
+        }
+        
+        @keyframes brinco {
+            0% { transform: scale(0.1); opacity: 0; }
+            50% { transform: scale(1.1); opacity: 1; }
+            100% { transform: scale(1); }
+        }
+        /* ESTILO PARA EL MENSAJE DE ERROR GRANDE */
+        .error-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(255, 0, 0, 0.8);
+            color: white;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 24px;
+            text-align: center;
+            padding: 20px;
+            z-index: 10000;
+        }
+    </style>
+</head>
+<body>
+    <script>
+        // 🚨 PISTAS DE ARCHIVOS: DEBEN SER EXACTAS 🚨
+        const RUTA_IMAGEN_GATO = 'gatico.png'; 
+        const RUTA_SONIDO_MAULLIDO = 'gatic.mp3'; // <-- ¡NUEVO NOMBRE DE AUDIO!
+
+        /**
+         * Muestra un mensaje de error grande en la pantalla.
+         * @param {string} mensaje El mensaje a mostrar.
+         */
+        function mostrarErrorFatal(mensaje) {
+            const errorDiv = document.createElement('div');
+            errorDiv.className = 'error-overlay';
+            errorDiv.innerHTML = `<h1>🛑 ERROR FATAL DE ARCHIVO 🛑</h1><p>${mensaje}</p>`;
+            document.body.appendChild(errorDiv);
+        }
+
+        function crearGatoYMaullar(event) {
+            
+            // --- 1. HACER APARECER EL GATITO (IMAGEN) ---
+            const nuevoGato = document.createElement('img'); 
+            nuevoGato.src = RUTA_IMAGEN_GATO; 
+            
+            // Detector de error para la imagen
+            nuevoGato.onerror = () => {
+                mostrarErrorFatal(`NO PUEDO ENCONTRAR la imagen: <strong>${RUTA_IMAGEN_GATO}</strong>.<br>
+                1. ¿Está en la misma carpeta que el archivo HTML?<br>
+                2. ¿El nombre es EXACTO (mayúsculas/minúsculas/extensión)?`);
+            };
+
+            nuevoGato.classList.add('gatito-saltarin');
+            
+            // La mitad del ancho del gato (100px / 2 = 50px)
+            const tamanoGatoParaCentrar = 50; // <-- ¡AJUSTADO PARA EL ANCHO DE 100px!
+            nuevoGato.style.left = `${event.clientX - tamanoGatoParaCentrar}px`;
+            nuevoGato.style.top = `${event.clientY - tamanoGatoParaCentrar}px`;
+            
+            document.body.appendChild(nuevoGato);
+
+            // --- 2. HACER EL SONIDO DE MAULLIDO (AUDIO) ---
+            const maullido = new Audio(RUTA_SONIDO_MAULLIDO); 
+            
+            // Detector de error para el audio
+            maullido.onerror = () => {
+                mostrarErrorFatal(`NO PUEDO ENCONTRAR el audio: <strong>${RUTA_SONIDO_MAULLIDO}</strong>.<br>
+                1. ¿Está en la misma carpeta?<br>
+                2. ¿El nombre es EXACTO?`);
+            };
+
+            maullido.play().catch(error => {
+                console.warn("Error al intentar reproducir el audio automáticamente, el onerror de carga es el más importante.");
+            });
+            
+            // --- 3. LIMPIAR EL LIENZO ---
+            setTimeout(() => {
+                nuevoGato.remove();
+            }, 1000); 
+            
+            maullido.onended = () => {
+                maullido.remove();
+            };
+        }
+
+        document.body.addEventListener('click', crearGatoYMaullar);
+
+    </script>
+</body>
+</html>
